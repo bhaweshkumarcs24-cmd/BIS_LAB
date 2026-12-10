@@ -1,0 +1,107 @@
+import random
+import matplotlib.pyplot as plt
+
+# Possible routes
+routes = [
+    "A-B-E",
+    "A-C-E",
+    "A-B-D-E",
+    "A-C-D-E",
+    "A-D-E"
+]
+
+# Cost of each route
+costs = [10, 15, 20, 12, 8]
+
+# GWO parameters
+wolves = 5
+iterations = 20
+
+random.seed(1)
+
+# Initialize wolves
+population = [
+    random.uniform(0, 4) for i in range(wolves)
+]
+
+# Fitness function
+def fitness(position):
+    index = round(position)
+    index = max(0, min(index, 4))
+    return costs[index]
+
+# Best solution
+best_cost = float("inf")
+best_index = 0
+
+# GWO algorithm
+for t in range(iterations):
+
+    scores = [fitness(w) for w in population]
+
+    # Find Alpha, Beta and Delta
+    order = sorted(range(wolves), key=lambda i: scores[i])
+
+    alpha = population[order[0]]
+    beta = population[order[1]]
+    delta = population[order[2]]
+
+    # Save best solution
+    if scores[order[0]] < best_cost:
+        best_cost = scores[order[0]]
+        best_index = round(alpha)
+
+    # Update parameter
+    a = 2 - (2 * t / iterations)
+
+    # Update wolves
+    for i in range(wolves):
+
+        X = population[i]
+
+        A1 = 2 * a * random.random() - a
+        C1 = 2 * random.random()
+        X1 = alpha - A1 * abs(C1 * alpha - X)
+
+        A2 = 2 * a * random.random() - a
+        C2 = 2 * random.random()
+        X2 = beta - A2 * abs(C2 * beta - X)
+
+        A3 = 2 * a * random.random() - a
+        C3 = 2 * random.random()
+        X3 = delta - A3 * abs(C3 * delta - X)
+
+        # New position
+        new_position = (X1 + X2 + X3) / 3
+
+        # Keep within limits
+        population[i] = max(0, min(new_position, 4))
+
+# Final result
+print("NETWORK ROUTING USING GWO")
+print("-------------------------")
+
+print("Source: A")
+print("Destination: E")
+print("Best Route:", routes[best_index])
+print("Minimum Cost:", best_cost)
+
+# Visualization
+colors = ["skyblue"] * len(routes)
+colors[best_index] = "green"
+
+plt.figure(figsize=(9, 5))
+
+plt.bar(routes, costs, color=colors)
+
+plt.xlabel("Possible Routes")
+plt.ylabel("Route Cost")
+plt.title("GWO Network Routing Optimization")
+
+plt.axhline(best_cost, color="red", linestyle="--",
+            label="Minimum Cost")
+
+plt.legend()
+plt.grid(axis="y")
+
+plt.show()
