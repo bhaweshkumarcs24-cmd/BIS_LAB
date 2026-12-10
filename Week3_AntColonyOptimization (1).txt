@@ -1,0 +1,48 @@
+import random
+
+# Processing time of jobs on machines
+time = [
+    [5, 8, 6],
+    [7, 4, 9],
+    [6, 5, 3]
+]
+
+jobs = 3
+ants = 5
+iterations = 20
+
+# Initialize pheromones
+pheromone = [[1 for j in range(jobs)] for i in range(jobs)]
+
+best_order = None
+best_time = float('inf')
+
+# ACO Algorithm
+for t in range(iterations):
+
+    for ant in range(ants):
+
+        order = random.sample(range(jobs), jobs)
+
+        total = sum(time[i][order[i]] for i in range(jobs))
+
+        if total < best_time:
+            best_time = total
+            best_order = order.copy()
+
+        # Update pheromones
+        for i in range(jobs):
+            pheromone[i][order[i]] += 1 / total
+
+    # Evaporation
+    for i in range(jobs):
+        for j in range(jobs):
+            pheromone[i][j] *= 0.5
+
+# Display result
+print("Best Job Assignment:")
+
+for i in range(jobs):
+    print("Job", i+1, "-> Machine", best_order[i]+1)
+
+print("Minimum Processing Time:", best_time)
