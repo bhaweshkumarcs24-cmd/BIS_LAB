@@ -1,0 +1,52 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Create a 5x5 grid
+grid = np.array([
+    [0, 0, 0, 0, 0],
+    [0, 1, 1, 1, 0],
+    [0, 1, 0, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0]
+])
+
+print("Initial Grid:")
+print(grid)
+
+# Count live neighbours and update
+def update(grid):
+    new_grid = grid.copy()
+
+    for i in range(5):
+        for j in range(5):
+
+            count = 0
+
+            for x in range(max(0, i-1), min(5, i+2)):
+                for y in range(max(0, j-1), min(5, j+2)):
+                    if (x, y) != (i, j):
+                        count += grid[x][y]
+
+            if grid[i][j] == 1:
+                if count < 2 or count > 3:
+                    new_grid[i][j] = 0
+            else:
+                if count == 3:
+                    new_grid[i][j] = 1
+
+    return new_grid
+
+# Display initial and next generations
+for generation in range(1, 4):
+
+    grid = update(grid)
+
+    print("\nGeneration", generation)
+    print(grid)
+
+    plt.imshow(grid, cmap="binary")
+    plt.title("Generation " + str(generation))
+    plt.xticks(range(5))
+    plt.yticks(range(5))
+    plt.grid()
+    plt.show()
