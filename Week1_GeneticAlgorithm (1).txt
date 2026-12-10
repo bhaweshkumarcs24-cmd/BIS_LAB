@@ -1,0 +1,53 @@
+import random
+
+# Subjects and available time slots
+subjects = ["Maths", "Java", "DBMS", "Python"]
+slots = [1, 2, 3, 4]
+
+# Fitness function
+def fitness(timetable):
+    conflicts = 0
+
+    for i in range(len(timetable)):
+        for j in range(i + 1, len(timetable)):
+            if timetable[i] == timetable[j]:
+                conflicts += 1
+
+    return conflicts
+
+# Initial population
+population = [
+    random.sample(slots, 4) for i in range(6)
+]
+
+# Genetic Algorithm
+for generation in range(20):
+
+    # Selection
+    population.sort(key=fitness)
+    parents = population[:3]
+
+    # Crossover
+    offspring = []
+
+    for i in range(3):
+        child = parents[i][:2] + parents[(i+1) % 3][2:]
+        offspring.append(child)
+
+    # Mutation
+    for child in offspring:
+        if random.random() < 0.2:
+            child[0], child[1] = child[1], child[0]
+
+    # New population
+    population = parents + offspring
+
+# Best timetable
+best = min(population, key=fitness)
+
+print("Optimized Timetable:")
+
+for i in range(4):
+    print(subjects[i], "-> Slot", best[i])
+
+print("Conflicts:", fitness(best))
