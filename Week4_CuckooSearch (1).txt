@@ -1,0 +1,45 @@
+import random
+
+# Target battery charging level
+target = 80
+
+# Fitness function
+def fitness(x):
+    return (x - target) ** 2
+
+# Initialize parameters
+nests = 10
+iterations = 50
+pa = 0.25
+
+# Generate random nests
+population = [
+    random.uniform(0, 100) for i in range(nests)
+]
+
+# Cuckoo Search
+for t in range(iterations):
+
+    for i in range(nests):
+
+        # Generate new solution
+        new_solution = population[i] + random.uniform(-10, 10)
+
+        new_solution = max(0, min(100, new_solution))
+
+        # Select random nest
+        j = random.randint(0, nests - 1)
+
+        if fitness(new_solution) < fitness(population[j]):
+            population[j] = new_solution
+
+    # Abandon worst nests
+    for i in range(nests):
+        if random.random() < pa:
+            population[i] = random.uniform(0, 100)
+
+# Find best solution
+best = min(population, key=fitness)
+
+print("Best Charging Level:", round(best, 2), "%")
+print("Fitness Value:", round(fitness(best), 4))
